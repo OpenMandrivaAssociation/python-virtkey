@@ -25,7 +25,7 @@ sed -i 's/from distutils.core import setup/from setuptools import setup/' setup.
 sed -i 's/from distutils.extension import Extension/from setuptools import Extension/' setup.py
 
 %build
-CFLAGS="%{optflags}" %py_build
+%py_build
 
 %install
 %py_install
