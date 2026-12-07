@@ -1,32 +1,37 @@
 Summary:	Python extension for emulating keypresses and getting current keyboard layout
 Name:		python-virtkey
-Version:	0.60.0
-Release:	13
+Version:	0.63.0
+Release:	1
 Group:		Development/Python
-License:	GPLv2+
+License:	LGPLv3+
 Url:		https://launchpad.net/virtkey
-Source0:	http://launchpad.net/virtkey/trunk/0.50/+download/%{name}-%{version}.tar.gz
-Patch0:		virtkey-gdk-pixbuf-headers.patch
+Source0:	https://launchpad.net/virtkey/0.63/0.63.0/+download/virtkey-%{version}.tar.gz
 BuildRequires:	pkgconfig(glib-2.0)
-BuildRequires:	pkgconfig(gtk+-2.0)
-BuildRequires:	pkgconfig(python2)
+BuildRequires:	pkgconfig(gdk-2.0)
+BuildRequires:	pkgconfig(python)
+BuildRequires:	pkgconfig(x11)
+BuildRequires:	pkgconfig(xkbfile)
 BuildRequires:	pkgconfig(xtst)
+BuildRequires:	python%{pyver}dist(setuptools)
 
 %description
 Python-virtkey is a python extension for emulating keypresses and getting
 current keyboard layout.
 
 %prep
-%setup -q 
+%setup -q -n virtkey-%{version}
+# distutils is gone from Python 3.12 onwards.
+sed -i 's/from distutils.core import setup/from setuptools import setup/' setup.py
+sed -i 's/from distutils.extension import Extension/from setuptools import Extension/' setup.py
 
 %build
-CFLAGS="%{optflags}" %{__python2} setup.py build
+CFLAGS="%{optflags}" %py_build
 
 %install
-%{__python2} setup.py install --root %{buildroot}
-
+%py_install
 
 %files
-#no documentation included in upstream tarball
-%{python2_sitearch}/*
-
+%doc README NEWS AUTHORS
+%license COPYING COPYING.LESSER
+%{python_sitearch}/virtkey*.so
+%{python_sitearch}/virtkey-%{version}*.egg-info
